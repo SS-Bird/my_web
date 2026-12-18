@@ -1,0 +1,426 @@
+/* --------------------------------------------------------------------------
+   Layers, back to front (z-index):
+     0  .site-header   lives UNDER the fabric, on the dark backdrop
+     3  #gl            the WebGL fabric (transparent where there's no cloth)
+     4  #content       page text, printed "on" the fabric. It (and #scroller
+                       inside it) are clipped from JS to where the front of
+                       the cloth is showing.
+     4  #patches       the Sewing subpage links, sewn onto the left strip.
+                       Also clipped from JS (to the strip's visible front).
+                       The two clip areas never overlap, so the order is moot.
+   The custom properties marked "from JS" are set in main.js → applyLayout so
+   the HTML always lines up with the cloth.
+
+   Type, colours and photo layouts follow docs/DESIGN.md:
+   regular-weight headings, photo grids. Links are the text colour, underlined
+   (no accent colour). Stitching is one red thread (config.look.stitchColor).
+   -------------------------------------------------------------------------- */
+:root {
+  --seam-x: 18vw;           /* from JS: x of the seam, in px */
+  --content-left: 34vw;     /* from JS: where the page text starts */
+  --text-top: 20vh;         /* from JS: the straight line text scrolls out of view at */
+  --gutter: 24px;
+  --header-left: 9vw;       /* from JS: the header's scroll box spans the gap between the creases */
+  --header-width: 50vw;
+  --patches-top: 30vh;      /* from JS: just below the strip's resting flap */
+
+  /* Colours: all set from the theme in config.js (main.js → applyTheme). */
+  --backdrop: #f6f4ef;      /* what's under the fabric */
+  --header-ink: #202124;
+  --nav-ink: #ffffff;
+  --ink: #ece6da;
+  --muted: #b9b2a6;
+  --marker: #8d877d;        /* list bullets */
+  --stitch: #7f3327;        /* thread colour for the photo stitching */
+  --base-image: none;       /* tiled fabric scan under the fabric */
+  --base-size: auto;
+
+  /* Fonts: set from config.fonts (fonts.js → applyFonts). */
+  --font-heading: Arial, Helvetica, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-nav: Arial, Helvetica, sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--backdrop) var(--base-image) repeat top left / var(--base-size);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* --- Header: under the fabric, scrolls sideways beneath its edge ------------ */
+.site-header {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  /* Spans the gap between the two creases; both edges are tucked under the
+     cloth, so scrolling slides the links out from underneath it. */
+  left: var(--header-left);
+  width: var(--header-width);
+  box-sizing: border-box;
+  display: flex;
+  padding: 12px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;     /* hidden: it's scrolled by trackpad / wheel */
+  white-space: nowrap;
+  color: var(--header-ink);
+  /* At rest both edges of this box are under the cloth. While the cloth is
+     being pulled off they're exposed, so fade them instead of a hard cut. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  /* a soft dark halo keeps the header readable on the busy plaid */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 8px rgba(0, 0, 0, 0.35);
+}
+.site-header::-webkit-scrollbar { display: none; }
+
+/* One copy of name + nav. The trailing padding matches the gap, so the
+   copies repeat evenly and the loop has no visible seam. */
+.header-set {
+  --set-gap: clamp(24px, 3vw, 48px);
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: var(--set-gap);
+  padding-right: var(--set-gap);
+  /* At least as wide as the header's box, so only one copy of the name
+     shows at a time (with only three links a copy would otherwise be short). */
+  min-width: var(--header-width);
+  box-sizing: border-box;
+}
+
+.brand {
+  flex: 0 0 auto;
+  display: block;
+  width: 92px;
+  height: 92px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); /* same halo as the header text */
+}
+/* The hand-written name is used as a MASK: the drawing's shape is cut out of
+   a block of colour, so it can be any colour (--header-ink). */
+.brand-ink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--header-ink);
+  -webkit-mask: url(/graphics/name_written.svg) left top / contain no-repeat;
+          mask: url(/graphics/name_written.svg) left top / contain no-repeat;
+}
+
+.site-header nav {
+  display: flex;
+  flex: 0 0 auto;
+  gap: clamp(20px, 2vw, 30px);
+  padding-top: 22px; /* nav text top = 12 + 22 = 34px: NAV_TOP in main.js */
+}
+
+.site-header nav a {
+  font-family: var(--font-nav);
+  color: var(--nav-ink);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: clamp(18px, 1.45vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.site-header nav a:hover,
+.site-header nav a:focus-visible,
+.site-header nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+/* "← Main site": a small tartan patch stitched onto the plaid, like the
+   strip's patches (it reuses .patch-scrap / .patch-cloth below, and main.js
+   gives it the same per-patch variables and stitching). Negative vertical
+   margins keep its text on the nav's line (NAV_TOP in main.js). */
+.site-header nav a.to-main {
+  position: relative;        /* the cloth and stitches are placed against it */
+  margin: -8px 6px;
+  padding: 8px 14px;
+  align-self: center;
+  white-space: nowrap;
+  transform: rotate(var(--tilt));
+  transition: transform 160ms ease-out;
+}
+.site-header nav a.to-main:hover,
+.site-header nav a.to-main:focus-visible {
+  text-decoration: none;
+  transform: rotate(var(--tilt)) translateY(-2px) scale(1.03);
+  outline: none;
+}
+.to-main-label {
+  position: relative;        /* above the cloth */
+  font-size: 0.72em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 8px rgba(0, 0, 0, 0.45);
+}
+.site-header nav a.to-main:hover .to-main-label,
+.site-header nav a.to-main:focus-visible .to-main-label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header nav a.to-main { transition: none; }
+}
+
+/* --- Canvas ------------------------------------------------------------------- */
+#gl {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* let clicks and scrolling pass through to the header underneath */
+  pointer-events: none;
+}
+body.orbiting #gl { pointer-events: auto; }
+
+/* --- Page content on the main panel ------------------------------------------ */
+#content {
+  position: fixed;
+  z-index: 4;
+  inset: 0; /* covers the whole window so its clip path can use window coordinates */
+  color: var(--ink);
+}
+/* Text starts at --text-top. JS clips the scroll box along a straight
+   horizontal line just under the flap, so text slides out of view there
+   instead of along the flap's diagonal edge. The line rises as scrolling
+   pushes the flap up. */
+#scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--text-top) clamp(24px, 4vw, 68px) 0 var(--content-left);
+}
+body.orbiting #content { pointer-events: none; }
+
+/* --- Patches on the left strip (patches.js) ------------------------------------ */
+/* Covers the window so its clip path can use window coordinates (like #content). */
+#patches {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;   /* only the patches themselves are clickable... */
+}
+.patch-list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--seam-x);   /* the strip */
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--patches-top) 0 40px;
+  overflow-y: auto;       /* on short screens the patches scroll */
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.patch-list::-webkit-scrollbar { display: none; }
+
+.patch {
+  pointer-events: auto;   /* ...and they still only receive clicks where the clip shows them */
+  position: relative;     /* the stitches SVG is positioned against this box */
+  flex: 0 0 auto;
+  display: block;
+  box-sizing: border-box;
+  width: 72%;
+  /* the margin keeps the raw edge + stitches clear of the strip's edges */
+  margin: 0 auto;
+  padding: 16px 12px;
+  transform: translateX(var(--nudge)) rotate(var(--tilt));
+  transition: transform 160ms ease-out;
+  text-decoration: none;
+  text-align: center;
+}
+.patch:hover,
+.patch:focus-visible {
+  /* lift it a touch, as if you'd picked at the corner */
+  transform: translateX(var(--nudge)) rotate(var(--tilt)) translateY(-2px) scale(1.02);
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .patch { transition: none; }
+}
+
+/* The cloth sticks out past the stitch line (the .patch box) by --overhang:
+   that's the raw edge. */
+.patch-scrap {
+  position: absolute;
+  inset: calc(-1 * var(--overhang));
+  /* soft shadow from the top-left light (config.look.lightDir) */
+  filter: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, 0.35));
+}
+.patch-cloth {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--fray);          /* the ragged edge, generated per patch */
+  filter: saturate(var(--patch-saturation, 1)); /* 0 = greyscale (config.patches.saturation) */
+  background: var(--patch-image) var(--patch-x) var(--patch-y) / var(--patch-size) auto no-repeat;
+}
+/* A faint highlight and shade, so the scrap reads as cloth lying on cloth. */
+.patch-cloth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 45%, rgba(0, 0, 0, 0.18));
+}
+
+/* Same type as the header nav. */
+.patch-label {
+  position: relative;     /* above the cloth */
+  display: block;
+  font-family: var(--font-nav);
+  color: var(--nav-ink);
+  font-size: clamp(13px, 1.05vw, 18px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 8px rgba(0, 0, 0, 0.45);
+}
+.patch:hover .patch-label,
+.patch:focus-visible .patch-label,
+.patch[aria-current] .patch-label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* --- Page typography (DESIGN.md) ---------------------------------------------- */
+.page {
+  font-family: var(--font-body);
+  max-width: 1020px;
+  font-size: clamp(16px, 1.05vw, 21px);
+  line-height: 1.48;
+}
+.page * { box-sizing: border-box; }
+.page h1, .page h2, .page h3, .page p, .page figure { margin-top: 0; }
+.page h1, .page h2, .page h3 { font-family: var(--font-heading); }
+.page h1 { font-size: clamp(31px, 2.05vw, 41px); line-height: 1.22; font-weight: 400; margin-bottom: 42px; }
+.page h2 { font-size: clamp(28px, 1.7vw, 34px); font-weight: 400; line-height: 1.25; margin-bottom: 22px; }
+.page h3 { font-size: clamp(21px, 1.35vw, 26px); line-height: 1.3; font-weight: 400; margin-bottom: 10px; }
+.page p { max-width: 42em; margin-bottom: 17px; }
+.page a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.page figure { margin: 0; position: relative; }
+
+/* Sewn-on photos (photoStitches.js): an SVG just around each photo with a
+   squiggly edge thread and stitches out onto the cloth. */
+.photo-stitches {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--stitch);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page img, .page video { display: block; width: 100%; object-fit: cover; }
+.empty-note { color: var(--muted); }
+
+/* --- Photo layouts --------------------------------------------------------------
+   Loose, offset grids like the old site. Each photo's place in the grid is
+   set right next to it in pages.js (photo(..., { at: 'columns, rows' })), so
+   rearranging a page doesn't need any CSS. */
+.collage {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: clamp(26px, 3.5vw, 50px); /* short rows: a photo's height = rows spanned */
+  gap: 14px;
+  margin: 28px 0 0;          /* the stitches reach 14px out, so leave room above */
+}
+.page .collage + * { margin-top: 36px; } /* ...and below (e.g. the Mending video link) */
+.page .collage + .page-section { margin-top: 60px; } /* a new section still gets its full gap */
+.collage figure { min-width: 0; min-height: 0; }
+.collage img, .collage video { height: 100%; }
+
+/* Landing page: one photo on the left, the writing on the right (stacks on
+   narrow screens). The photo comes second in the HTML, so screen readers
+   read the writing first; grid-column/grid-row just move it visually. */
+.landing {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+.landing figure { grid-column: 1; grid-row: 1; max-width: 460px; margin-top: 8px; }
+.landing-text { grid-column: 2; grid-row: 1; }
+
+.project-list { list-style: disc; padding-left: 26px; margin: 23px 0 0; }
+.project-list > li { padding-left: 3px; margin-bottom: 48px; }
+.project-list > li::marker { color: var(--marker); }
+
+/* A titled block further down a page (Getting Dressed, The Process, ...). */
+.page-section { margin-top: 60px; }
+.page-section h3 { margin-top: 28px; }
+
+/* A row of photos that scrolls sideways. Every photo is the strip's height
+   and keeps its own shape (width: auto). */
+.photo-strip {
+  display: flex;
+  width: 100%;
+  height: clamp(280px, 36vw, 500px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  gap: 18px;
+  padding: 14px;            /* room for the stitches, which the scroll box would clip */
+  scroll-padding-inline: 14px;
+  scrollbar-color: #aeb6b8 transparent;
+  scrollbar-width: thin;
+}
+.photo-strip.small { height: clamp(200px, 24vw, 340px); }
+.photo-strip figure {
+  height: 100%;
+  flex: 0 0 auto;
+  min-width: 20%;           /* gives lazy photos a box before they load (they're width 0 until then) */
+  scroll-snap-align: start;
+}
+.photo-strip img { height: 100%; width: auto; }
+
+/* --- Font specimens (/fonts) --------------------------------------------------- */
+.font-sample { padding: 28px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+.font-sample h2 { font-family: inherit; margin-bottom: 10px; }
+.font-sample .font-name { font-family: Arial, sans-serif; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.font-sample .font-name span { text-transform: none; letter-spacing: 0; }
+.font-nav-sample { text-transform: uppercase; letter-spacing: .045em; font-size: 14px; font-weight: 600; }
+.font-buttons { font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); }
+.font-buttons button {
+  font: inherit; color: var(--ink); background: transparent; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); border-radius: 999px;
+  padding: 3px 10px; margin-left: 4px;
+}
+.font-buttons button:hover { border-color: var(--ink); }
+
+/* --- Narrow screens -------------------------------------------------------------- */
+@media (max-width: 650px) {
+  .brand { width: 64px; height: 64px; }
+  .site-header nav a { font-size: 15px; }
+  .page h1 { font-size: clamp(26px, 7vw, 34px); margin-bottom: 27px; }
+  /* collages become one column, each photo its natural shape (the inline
+     grid positions are simply ignored by flex layout) */
+  .collage { display: flex; flex-direction: column; gap: 24px; }
+  .landing { grid-template-columns: 1fr; row-gap: 24px; }
+  .landing figure, .landing-text { grid-column: auto; grid-row: auto; }
+  .collage img, .collage video { height: auto; }
+  /* The strip is only ~70px wide here, so the labels run up the patch,
+     like the spine of a book. */
+  .patch { width: auto; padding: 12px 7px; --nudge: 0px; }
+  /* tall patches swing a lot sideways when tilted, so tilt them less */
+  .patch, .patch:hover, .patch:focus-visible { transform: rotate(calc(var(--tilt) * 0.4)); }
+  .patch-label { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; }
+  .patch-cloth { background-size: calc(var(--patch-size) * 0.7) auto; }
+}

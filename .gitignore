@@ -1,0 +1,4 @@
+.DS_Store
+sewing-src/node_modules/
+# design inspiration (other people's images), not used by the site
+Screenshot *.png

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sophie Bird's sewing archive: historical clothing, modern pieces, and mending." />
+    <title>Sophie Bird — Sewing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script type="module" crossorigin src="/sewing/assets/index-Dh_bUtxU.js"></script>
+    <link rel="stylesheet" crossorigin href="/sewing/assets/index-B1_u_ytH.css">
+  </head>
+  <body>
+    <!-- Order here doesn't matter for stacking; z-index in style.css does. -->
+    <!-- The header lives UNDER the fabric and scrolls sideways beneath its edge.
+         main.js copies .header-set a few times so the scrolling loops. -->
+    <header class="site-header">
+      <div class="header-set">
+      <a class="brand" href="./" data-link aria-label="Sophie Bird sewing home"><span class="brand-ink"></span></a>
+      <!-- The sewing sections. main.js fills this from `sections` in pages.js. -->
+      <nav aria-label="Sewing sections"></nav>
+      </div>
+    </header>
+
+    <canvas id="gl"></canvas>
+    <!-- Patches sewn onto the left strip: the current page's subsections.
+         Filled in by patches.js; clipped from JS to the strip's visible cloth. -->
+    <div id="patches"><nav class="patch-list" aria-label="On this page"></nav></div>
+    <main id="content"><div id="scroller"></div></main>
+
+  </body>
+</html>

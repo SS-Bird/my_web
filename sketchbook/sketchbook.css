@@ -1,0 +1,30 @@
+/* Academic sketchbook: shared look for the index and every entry.
+   Plain white paper, quiet type. Each entry can add its own styles. */
+html, body { margin: 0; min-height: 100%; background: #fff; color: #1d1d1f; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+/* the back button, top left: added to every page by sketchbook.js */
+.back {
+  position: fixed; left: 20px; top: 18px; z-index: 10;
+  padding: 6px 12px; border: 1px solid #d4d4d8; border-radius: 999px;
+  background: rgba(255,255,255,.9);
+  font-size: 13px; color: #1d1d1f; text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.back:hover, .back:focus-visible { border-color: #1d1d1f; background: #f4f4f5; outline: none; }
+
+/* --- index page --- */
+.sketchbook { max-width: 640px; margin: 0 auto; padding: 14vh 24px 80px; }
+.sketchbook h1 { font-weight: 300; font-size: 40px; letter-spacing: -.02em; margin: 0 0 8px; }
+.sketchbook .sub { color: #8a8a8e; margin: 0 0 48px; line-height: 1.5; }
+.entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e4e4e7; }
+.entries li { border-bottom: 1px solid #e4e4e7; }
+.entries a { display: flex; gap: 20px; align-items: baseline; padding: 14px 0; color: inherit; text-decoration: none; }
+.entries a:hover .title, .entries a:focus-visible .title { text-decoration: underline; }
+.entries time { flex: 0 0 auto; width: 90px; font-size: 13px; color: #8a8a8e; font-variant-numeric: tabular-nums; }
+.entries .title { font-size: 17px; }
+.entries .note { color: #8a8a8e; font-size: 14px; margin-left: auto; text-align: right; }
+
+/* --- an entry that is one drawing filling the page --- */
+body.drawing { height: 100vh; display: flex; align-items: center; justify-content: center; }
+body.drawing svg { width: 100%; height: 100%; max-width: 1500px; display: block; }

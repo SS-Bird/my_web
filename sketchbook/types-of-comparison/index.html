@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Types of comparison · Academic sketchbook</title>
+  <meta name="description" content="A diagram of how types of historical comparison relate.">
+  <link rel="stylesheet" href="../sketchbook.css">
+  <style>
+    /* sets: thin outlines, a faint fill so overlaps read darker */
+    .set { fill: #000; fill-opacity: 0.035; stroke: #1d1d1f; stroke-width: 1.5; }
+    text { font-family: inherit; fill: #1d1d1f; text-anchor: middle; }
+    .num { font-size: 26px; font-weight: 600; }
+    .name { font-size: 17px; }
+    /* labels in the small circles (8, 9) */
+    .small .num { font-size: 22px; }
+    .small .name { font-size: 15px; }
+  </style>
+  <script src="../sketchbook.js" defer></script>
+</head>
+<body class="drawing">
+  <!--
+    Euler diagram, in a 1520 × 800 drawing that scales to the window.
+      1 and 2 don't overlap; 3 straddles the gap, part in 1 and part in 2.
+      2 overlaps 5 (but not 4, 6 or 7).
+      6 and 7 overlap and both sit inside 5.
+      4 is nearly the same set as 5, so it has the same overlaps: it overlaps
+      2 and contains 6 and 7. It's drawn as a copy of 5 nudged up, so each
+      has a thin strip of its own (4's at the top, 5's at the bottom) for its label.
+      8 sits wholly inside 6 and 9 wholly inside 7 (clear of each other's circle).
+    Each label sits in the part of its set no other set covers (3's spans
+    the gap between 1 and 2).
+  -->
+  <svg viewBox="0 0 1520 800" role="img" aria-labelledby="title desc">
+    <title id="title">Types of comparison</title>
+    <desc id="desc">1 Long range comparison and 2 Medium range comparison do not overlap. 3 Morphological comparison is split between 1 and 2. 2 overlaps 5 Causally connected comparison. 5 contains 6 Subsequent and 7 Concurrent, which overlap each other. 4 Genealogical comparison almost coincides with 5: it also overlaps 2 and contains 6 and 7. 8 Scripts lies within 6, and 9 Multidirectional citation lies within 7.</desc>
+
+    <circle class="set" cx="240" cy="380" r="190"/>                <!-- 1 -->
+    <circle class="set" cx="760" cy="380" r="200"/>                <!-- 2 -->
+    <circle class="set" cx="495" cy="380" r="130"/>                <!-- 3 -->
+    <ellipse class="set" cx="1170" cy="480" rx="310" ry="280"/>    <!-- 5 -->
+    <circle class="set" cx="1110" cy="480" r="135"/>               <!-- 6 -->
+    <circle class="set" cx="1300" cy="480" r="135"/>               <!-- 7 -->
+    <ellipse class="set" cx="1180" cy="390" rx="305" ry="280"/>    <!-- 4 -->
+    <circle class="set" cx="1080" cy="515" r="70"/>                <!-- 8 -->
+    <circle class="set" cx="1330" cy="515" r="70"/>                <!-- 9 -->
+
+    <text x="170" y="368"><tspan class="num">1</tspan><tspan class="name" x="170" dy="24">Long range</tspan><tspan class="name" x="170" dy="21">comparison</tspan></text>
+    <text x="760" y="245"><tspan class="num">2</tspan><tspan class="name" x="760" dy="24">Medium range</tspan><tspan class="name" x="760" dy="21">comparison</tspan></text>
+    <text x="495" y="368"><tspan class="num">3</tspan><tspan class="name" x="495" dy="24">Morphological</tspan><tspan class="name" x="495" dy="21">comparison</tspan></text>
+    <text x="1180" y="148"><tspan class="num">4</tspan><tspan class="name" x="1180" dy="22">Genealogical comparison</tspan></text>
+    <text x="1170" y="708"><tspan class="num">5</tspan><tspan class="name" x="1170" dy="23">Causally connected comparison</tspan></text>
+    <text x="1078" y="398"><tspan class="num">6</tspan><tspan class="name" x="1078" dy="22">Subsequent</tspan></text>
+    <text x="1325" y="398"><tspan class="num">7</tspan><tspan class="name" x="1325" dy="22">Concurrent</tspan></text>
+    <text x="1080" y="512" class="small"><tspan class="num">8</tspan><tspan class="name" x="1080" dy="21">Scripts</tspan></text>
+    <text x="1330" y="502" class="small"><tspan class="num">9</tspan><tspan class="name" x="1330" dy="21">Multidirectional</tspan><tspan class="name" x="1330" dy="18">citation</tspan></text>
+  </svg>
+
+</body>
+</html>

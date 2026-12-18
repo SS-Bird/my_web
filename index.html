@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sophie Bird</title>
+  <meta name="description" content="Sophie Bird: sewing and other projects.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage" aria-label="Sophie Bird">
+    <!-- The world is bigger than the screen: drag to move around it.
+         Its origin (0, 0) is the centre of the star, under the name. -->
+    <div id="world">
+      <!-- Patchwork star, drawn by main.js. Two canvases so the back one can blur and spin slower. -->
+      <div class="layer" data-depth="0.25" data-pan="0.9" aria-hidden="true"><canvas id="patch-back"></canvas></div>
+      <div class="layer" data-depth="0.5" data-pan="1" aria-hidden="true"><canvas id="patch-front"></canvas></div>
+      <div class="wash" aria-hidden="true"></div>
+
+      <!-- Loose drawings: stray lines further back, circles around the name. Filled by main.js. -->
+      <div id="strays" class="layer" data-depth="0.15" data-pan="0.7" aria-hidden="true"></div>
+      <div id="scatter" class="layer" data-depth="0.8" data-pan="1" aria-hidden="true"></div>
+
+      <!-- Lines from the name out to each project. Filled by main.js. -->
+      <div id="threads" class="layer" data-depth="0" data-pan="1" aria-hidden="true"></div>
+
+      <!-- The three name drawings, stacked. The one in front is sharp. Clicking spins the star. -->
+      <h1 class="names-wrap">
+        <button id="names" class="names" type="button" aria-label="Sophie Bird (click to spin the patchwork)">
+          <span class="name"><img class="soft" src="assets/cut/name_1.soft.svg" alt="" draggable="false"><img class="sharp" src="assets/cut/name_1.front.svg" alt="" draggable="false"></span>
+          <span class="name"><img class="soft" src="assets/cut/name_2.soft.svg" alt="" draggable="false"><img class="sharp" src="assets/cut/name_2.front.svg" alt="" draggable="false"></span>
+          <span class="name"><img class="soft" src="assets/cut/name_3.soft.svg" alt="" draggable="false"><img class="sharp" src="assets/cut/name_3.front.svg" alt="" draggable="false"></span>
+        </button>
+      </h1>
+
+      <!-- Project labels. Filled by main.js from the PROJECTS list. -->
+      <nav id="projects" aria-label="Projects"></nav>
+    </div>
+
+    <!-- Markers at the screen edge pointing to projects that are out of view. -->
+    <div id="pips" aria-hidden="true"></div>
+    <p class="hint">drag to wander</p>
+  </main>
+
+  <div class="grain" aria-hidden="true"></div>
+  <script src="main.js"></script>
+</body>
+</html>

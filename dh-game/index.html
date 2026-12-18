@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hurry Hard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="floaters" aria-hidden="true"></div>
+
+  <!-- ============ MENU ============ -->
+  <section id="screen-menu" class="screen center active">
+    <h1>Hurry Hard</h1>
+    <p class="sub">a curling game. you are the skip.</p>
+    <div class="menu-buttons" id="menu-main">
+      <button id="btn-start">Start game</button>
+      <button id="btn-rules">Rules</button>
+    </div>
+    <div class="menu-buttons hidden" id="menu-length">
+      <button data-ends="1">Single end</button>
+      <button id="btn-game">Game of 6 ends</button>
+      <div class="stepper">
+        <button class="step" data-step="-1" aria-label="fewer ends">−</button>
+        <button class="step" data-step="1" aria-label="more ends">+</button>
+      </div>
+      <button class="link" id="btn-length-back">back</button>
+    </div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section id="screen-rules" class="screen">
+    <div class="rules">
+      <h2>Rules</h2>
+
+      <h3>Rules of curling</h3>
+      <ul>
+        <li>Two teams take turns delivering stones toward the house (the target). Each team throws 8 stones per end.</li>
+        <li>The team with the <b>hammer</b> throws the last stone of the end. The hammer for the first end is decided by a coin toss.</li>
+        <li>After all 16 stones, only one team scores. They get one point for every stone that is closer to the button (the centre) than the opponent's closest stone. A stone has to be in or touching the house to count.</li>
+        <li>The team that scores gives up the hammer. If nobody scores (a blank end), the hammer stays with the same team.</li>
+        <li><b>Hog line:</b> a delivered stone has to completely cross the far hog line. If it doesn't, it's removed, unless it hit another stone in play.</li>
+        <li><b>Out of play:</b> a stone that goes completely past the back line, or touches a side line, is removed.</li>
+        <li><b>Free guard zone:</b> before the 6th stone of an end, you can't knock an opponent's stone out of play if it sits between the hog line and the house. If you do, the stones are put back and your stone is removed.</li>
+        <li>Spin makes a stone curl. Sweeping in front of it makes it travel further and curl less.</li>
+        <li>The skip calls the shot (line, weight and spin) and calls the sweeping.</li>
+        <li>If the score is tied after the last end, an extra end is played.</li>
+      </ul>
+
+      <h3>Rules of this game</h3>
+      <ul>
+        <li>You're the skip, so you don't throw. <b>Drag back</b> on the sheet to draw the arrow. Its length sets the weight and its direction sets the line. Let go to pin it.</li>
+        <li><b>Drag the middle of the arrow</b> sideways to add curl. The stone curls toward the side you pull. Then press <b>Throw</b>. Your thrower is human, so expect a little error.</li>
+        <li>You have three sweepers. Two of them, chosen at random, sweep each of your stones. One sweeper's chat is on the left of the sheet and the other's is on the right, each in that sweeper's colour.</li>
+        <li>Each sweeper only listens to one way of talking:
+          <ul>
+            <li><span class="tag" style="--c:var(--french)" data-sweep="french">French sweeper</span> only listens to French, and only French. Typos are fine. English isn't, but he might tell you how to say it.</li>
+            <li><span class="tag" style="--c:var(--polite)" data-sweep="polite">Polite sweeper</span> needs a <i>please</i> or a <i>thank you</i> in every call.</li>
+            <li><span class="tag" style="--c:var(--dirty)" data-sweep="dirty">Dirty sweeper</span> only listens if you make it sound dirty, or like begging. “Harder” isn't enough. “Harder, baby” or “Harder, god, I need it” is. He always stops when told. No means no.</li>
+          </ul>
+        </li>
+        <li>Sweepers have three modes. <b>Sweep</b> (hard, faster…) makes the stone go further and straighter. <b>Curl</b> (bend, turn…) makes it curl more, which real sweeping can't do. <b>Stop</b> (off, whoa…) stops sweeping.</li>
+        <li>Your thrower isn't strong. <b>No stone reaches the house unless it's swept.</b> Sweeping has a big effect: two sweepers sweeping the whole way gives you takeout weight.</li>
+        <li>Your sweepers only sweep the stone you just threw.</li>
+        <li>The opposing team throws for real, but they never hit anything. Each of their stones slides in and stops in the house, next to one of your stones, or out front as a guard.</li>\n        <li>When you mess up, your sweepers will tell you about it, each in their own way.</li>
+        <li>During an end, the scoreboard shows in grey what the end would score if it finished right now, and a shaded scoring circle on the sheet shows which stones are counting.</li>
+        <li>Play a single end, or a game of 2 to 10 ends (you pick how many). If the score is tied at the end, there's an extra end.</li>
+      </ul>
+
+      <button id="btn-rules-back">Back</button>
+    </div>
+  </section>
+
+  <!-- ============ INTRO ============ -->
+  <section id="screen-intro" class="screen center">
+    <div class="intro">
+      <div id="intro-body"></div>
+      <div class="intro-nav">
+        <button class="link" id="btn-intro-skip">skip</button>
+        <button id="btn-intro-next">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div id="game">
+      <div class="col">
+      <div id="scoreboard"></div>
+      <aside class="side" id="side-0">
+        <div class="side-head"></div>
+        <div class="side-log"></div>
+        <form class="say"><input autocomplete="off" spellcheck="false"></form>
+      </aside>
+      </div>
+
+      <main id="center">
+        <div id="sheet-wrap">
+          <canvas id="sheet"></canvas>
+          <div id="overlay" class="hidden"></div>
+        </div>
+        <div id="toolbar">
+          <button id="btn-ff" class="small hidden">Fast-forward</button>
+          <button id="btn-throw" class="small" disabled>Throw</button>
+        </div>
+      </main>
+
+      <div class="col">
+      <div id="booth">
+        <div id="booth-head"><span class="live">LIVE</span><span id="booth-status"></span></div>
+        <div id="feed"></div>
+      </div>
+      <aside class="side" id="side-1">
+        <div class="side-head"></div>
+        <div class="side-log"></div>
+        <form class="say"><input autocomplete="off" spellcheck="false"></form>
+      </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Back to the main site (this game is hosted inside it at /dh-game/). -->
+  <a class="to-main" href="../">← main site</a>
+
+  <script src="js/sweeps.js"></script>
+  <script src="js/broadcast.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/floaters.js"></script>
+</body>
+</html>

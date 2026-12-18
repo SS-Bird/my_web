@@ -1,0 +1,290 @@
+:root {
+  --paper: #ffffff;
+  --ink: #000000;      /* the colour of the drawings */
+  --tag: #ffffff;
+  --scale: 1;          /* overall size; main.js sets it from SCALE */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;           /* we handle dragging ourselves, also on touch screens */
+  user-select: none;
+  -webkit-user-select: none;
+}
+#stage.dragging { cursor: grabbing; }
+
+/* Zero-size anchor at the screen centre; main.js moves it as you drag. */
+#world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+canvas {
+  position: absolute;
+  will-change: rotate;
+}
+/* Back patchwork: further away, softer (its blur is baked in by main.js). */
+#patch-back { opacity: 0.8; }
+
+/* Dark ground under the name so the white lettering stands out: a wide soft
+   fade over the fabric, then a tighter, darker core right under the letters. */
+.wash {
+  position: absolute;
+  left: -50vw;
+  top: -50vh;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse calc(min(36vw, 300px) * var(--scale)) calc(min(30vh, 210px) * var(--scale)) at 50% 50%,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.7) 55%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    radial-gradient(
+      ellipse calc(min(52vw, 460px) * var(--scale)) calc(min(46vh, 330px) * var(--scale)) at 50% 50%,
+      rgba(0, 0, 0, 0.6) 0%,
+      rgba(0, 0, 0, 0.35) 60%,
+      rgba(0, 0, 0, 0) 100%
+    );
+}
+
+/* Every hand drawing placed by main.js. */
+.drawing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.drawing img { display: block; width: 100%; height: 100%; }
+.drawing[hidden] { display: none; }
+
+/* Blur, grey and halos are baked into the drawing files (tools/build_assets.py):
+   live CSS filters on big elements made dragging slow. Only opacity is set here. */
+.drawing.soft { opacity: 0.2; }
+.drawing.mid  { opacity: 0.55; }
+.drawing.ring { opacity: 0.32; }
+.drawing.line { opacity: 1; }
+
+/* Hovering a project brings its line forward and fades the rest. */
+#threads .drawing { transition: opacity 0.3s ease; }
+#threads.has-hot .drawing { opacity: 0.12; }
+#threads.has-hot .hot .drawing.line { opacity: 1; }
+
+/* ---------- Names ---------- */
+
+.names-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+}
+
+.names {
+  position: relative;
+  display: block;
+  width: min(66vw * var(--scale), 420px * var(--scale));
+  height: min(46vh * var(--scale), 320px * var(--scale));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.names:focus-visible { outline: 2px dashed var(--ink); outline-offset: 8px; }
+
+/* Each name is a sharp copy and a blurred copy stacked; opacity picks which shows. */
+.name {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.6s ease;
+  /* Behind: nudged off-centre (offsets set by main.js). */
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0)) scale(var(--s, 1));
+}
+.name img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.6s ease;
+}
+.name .sharp { opacity: 0; }
+.name .soft { opacity: 0.6; }
+
+/* In front: sharp, with its halo (baked into the file). */
+.name.front { z-index: 2; transform: none; }
+.name.front .sharp { opacity: 1; }
+.name.front .soft { opacity: 0; }
+
+/* ---------- Project labels ---------- */
+
+#projects { position: absolute; left: 0; top: 0; z-index: 6; }
+
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: max-content;
+  padding: 0.55em 0.9em 0.5em;
+  background: var(--tag);
+  color: var(--ink);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: calc(13px * var(--scale));
+  line-height: 1.25;
+  white-space: nowrap;
+  border: calc(2px * var(--scale)) solid var(--ink);
+  box-shadow: calc(4px * var(--scale)) calc(4px * var(--scale)) 0 var(--ink);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  -webkit-user-drag: none;
+}
+.tag .date {
+  display: block;
+  margin-bottom: 0.3em;
+  font-size: calc(10px * var(--scale));
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+.tag small {
+  display: block;
+  max-width: 30ch;
+  margin-left: auto;
+  margin-right: auto;
+  white-space: normal;
+  margin-top: 0.25em;
+  font-size: calc(10.5px * var(--scale));
+  letter-spacing: 0.06em;
+  text-transform: none;
+  opacity: 0.7;
+}
+.tag:hover, .tag:focus-visible {
+  outline: none;
+  transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+  box-shadow: calc(5px * var(--scale)) calc(5px * var(--scale)) 0 var(--ink);
+}
+
+/* Picture buttons: a big sticker or drawing with the paper label pinned under it. */
+.tag.has-art {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+}
+.tag.has-art .art {
+  display: block;
+  width: calc(clamp(110px, 22vmin, 190px) * var(--scale));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  filter: drop-shadow(calc(5px * var(--scale)) calc(5px * var(--scale)) 0 #000);
+  transition: filter 0.25s ease;
+}
+.tag.has-art .art img,
+.tag.has-art .art svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tag.has-art .label {
+  display: inline-block;
+  margin-top: -0.6em;
+  position: relative;
+  padding: 0.45em 0.8em 0.4em;
+  background: var(--tag);
+  border: calc(2px * var(--scale)) solid var(--ink);
+  box-shadow: calc(4px * var(--scale)) calc(4px * var(--scale)) 0 var(--ink);
+  transition: box-shadow 0.25s ease;
+}
+.tag.has-art:hover, .tag.has-art:focus-visible { box-shadow: none; }
+.tag.has-art:hover .art, .tag.has-art:focus-visible .art { filter: drop-shadow(calc(6px * var(--scale)) calc(6px * var(--scale)) 0 var(--ink)); }
+.tag.has-art:hover .label, .tag.has-art:focus-visible .label { box-shadow: calc(4px * var(--scale)) calc(4px * var(--scale)) 0 var(--ink); }
+
+/* ---------- Edge markers + hint ---------- */
+
+#pips { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+
+.pip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 0;
+  background: var(--ink);
+  color: var(--tag);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+.pip[hidden] { display: none; }
+.pip .arrow { display: inline-block; }
+.pip:hover { background: #555; }
+
+.hint {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  margin: 0;
+  z-index: 8;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+.hint.gone { opacity: 0; }
+
+/* ---------- Grain over everything ---------- */
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@media (max-width: 600px) {
+  .tag { font-size: calc(11px * var(--scale)); letter-spacing: 0.1em; }
+  .tag small { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
