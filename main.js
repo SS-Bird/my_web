@@ -77,7 +77,7 @@ const MAX_CANVAS = 4096;
    each layer, and whether their edges are cut clean (true) or frayed. */
 const PIECE_SIZE = [190, 85];
 const PIECES = { back: 20, front: 34 };
-const HARSH_EDGES = true;
+const HARSH_EDGES = false;
 /* Fabrics are shown in black and white with the contrast pushed; set false for colour. */
 const MONO = false; // px per side, to keep memory sane on big zoomed-out screens
 
